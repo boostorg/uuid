@@ -92,12 +92,13 @@
 
 #endif
 
-#if defined(__riscv_vector) && defined(__riscv_v_min_vlen) && (__riscv_v_min_vlen >= 128)
+#if defined(__riscv_vector) && (defined(__riscv_zvl128b) || (defined(__riscv_v_min_vlen) && (__riscv_v_min_vlen >= 128)))
 
 // RISC-V Vector Extension (V 1.0+), GCC 12+ / Clang 15+
 // The implementation processes 16 characters at a time, so it requires at least 16 8-bit
-// vector lanes, i.e. vectors of at least 128 bits. __riscv_v_min_vlen is 128 for the V
-// extension and for targets with Zvl128b and above, and lower for the Zve32*/Zve64*
+// vector lanes, i.e. vectors of at least 128 bits. __riscv_zvl128b indicates support for
+// at least 128-bit vectors. __riscv_v_min_vlen (defined since GCC 14) is 128 for
+// the V extension and for targets with Zvl128b and above, and lower for the Zve32*/Zve64*
 // subsets, on which the implementation would produce incorrect results.
 #ifndef BOOST_UUID_USE_RISCV_V
 #define BOOST_UUID_USE_RISCV_V

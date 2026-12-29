@@ -572,12 +572,12 @@ BOOST_FORCEINLINE void from_chars_simd_core
     const vuint8m1_t char_code2_cmp = __riscv_vle8_v_u8m1(char_constants::mm_char_code2_cmp.bytes, vl);
     const vuint8m1_t char_code1_cmp = __riscv_vle8_v_u8m1(char_constants::mm_char_code1_cmp.bytes, vl);
 
-    const vbool8_t upper_code3_mask = __riscv_vmsgt_vv_u8m1_b8(upper, char_code3_cmp, vl);
-    const vbool8_t upper_code2_mask = __riscv_vmsgt_vv_u8m1_b8(upper, char_code2_cmp, vl);
-    const vbool8_t upper_code1_mask = __riscv_vmsgt_vv_u8m1_b8(upper, char_code1_cmp, vl);
-    const vbool8_t lower_code3_mask = __riscv_vmsgt_vv_u8m1_b8(lower, char_code3_cmp, vl);
-    const vbool8_t lower_code2_mask = __riscv_vmsgt_vv_u8m1_b8(lower, char_code2_cmp, vl);
-    const vbool8_t lower_code1_mask = __riscv_vmsgt_vv_u8m1_b8(lower, char_code1_cmp, vl);
+    const vbool8_t upper_code3_mask = __riscv_vmsgtu_vv_u8m1_b8(upper, char_code3_cmp, vl);
+    const vbool8_t upper_code2_mask = __riscv_vmsgtu_vv_u8m1_b8(upper, char_code2_cmp, vl);
+    const vbool8_t upper_code1_mask = __riscv_vmsgtu_vv_u8m1_b8(upper, char_code1_cmp, vl);
+    const vbool8_t lower_code3_mask = __riscv_vmsgtu_vv_u8m1_b8(lower, char_code3_cmp, vl);
+    const vbool8_t lower_code2_mask = __riscv_vmsgtu_vv_u8m1_b8(lower, char_code2_cmp, vl);
+    const vbool8_t lower_code1_mask = __riscv_vmsgtu_vv_u8m1_b8(lower, char_code1_cmp, vl);
 
     const vuint8m1_t char_code3_sub = __riscv_vle8_v_u8m1(char_constants::mm_char_code3_sub.bytes, vl);
     const vuint8m1_t char_code2_sub = __riscv_vle8_v_u8m1(char_constants::mm_char_code2_sub.bytes, vl);

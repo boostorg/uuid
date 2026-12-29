@@ -311,9 +311,6 @@ jobs:
             os: ubuntu-latest
             install: clang-17
           - toolset: clang
-            os: macos-14
-            cxxstd: "11,14,17,20,2b"
-          - toolset: clang
             os: macos-15
             cxxstd: "11,14,17,20,23,2c"
           - toolset: clang
@@ -407,7 +404,7 @@ jobs:
           - toolset: gcc-riscv64
             cxxstd: "11,14,17,20"
             os: ubuntu-latest
-            install: [g++-riscv64-linux-gnu, qemu-user-static, binfmt-support, libc6-riscv64-cross, libstdc++6-riscv64-cross]
+            install: [g++-16-riscv64-linux-gnu, qemu-user-binfmt-hwe, binfmt-support, libc6-riscv64-cross, libstdc++6-riscv64-cross]
             address-model: 64
 
     runs-on: ${{matrix.os}}
@@ -450,10 +447,11 @@ jobs:
 
       - name: Create user-config.jam
         run: |
-          echo "using gcc : riscv64 : riscv64-linux-gnu-g++ ;" > ~/user-config.jam
+          echo "using gcc : riscv64 : riscv64-linux-gnu-g++-16 ;" > ~/user-config.jam
 
       - name: Run tests
         env:
+          QEMU_CPU: "rva23s64"
           QEMU_LD_PREFIX: /usr/riscv64-linux-gnu
         run: |
           cd ../boost-root
