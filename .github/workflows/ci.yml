@@ -402,8 +402,30 @@ jobs:
       matrix:
         include:
           - toolset: gcc-riscv64
-            cxxstd: "11,14,17,20"
-            os: ubuntu-latest
+            command: riscv64-linux-gnu-g++-13
+            cxxstd: "11,14,17,20,2b"
+            cxxflags: "-march=rv64gcv"
+            os: ubuntu-26.04
+            install: [g++-13-riscv64-linux-gnu, qemu-user-binfmt-hwe, binfmt-support, libc6-riscv64-cross, libstdc++6-riscv64-cross]
+            address-model: 64
+          - toolset: gcc-riscv64
+            command: riscv64-linux-gnu-g++-14
+            cxxstd: "11,14,17,20,2b"
+            cxxflags: "-march=rv64gcv"
+            os: ubuntu-26.04
+            install: [g++-14-riscv64-linux-gnu, qemu-user-binfmt-hwe, binfmt-support, libc6-riscv64-cross, libstdc++6-riscv64-cross]
+            address-model: 64
+          # GCC 15.x has a long list of known codegen bugs and some of our tests crash
+          #- toolset: gcc-riscv64
+          #  command: riscv64-linux-gnu-g++-15
+          #  cxxstd: "11,14,17,20,23,2c"
+          #  os: ubuntu-26.04
+          #  install: [g++-15-riscv64-linux-gnu, qemu-user-binfmt-hwe, binfmt-support, libc6-riscv64-cross, libstdc++6-riscv64-cross]
+          #  address-model: 64
+          - toolset: gcc-riscv64
+            command: riscv64-linux-gnu-g++-16
+            cxxstd: "11,14,17,20,23,2c"
+            os: ubuntu-26.04
             install: [g++-16-riscv64-linux-gnu, qemu-user-binfmt-hwe, binfmt-support, libc6-riscv64-cross, libstdc++6-riscv64-cross]
             address-model: 64
 
@@ -447,7 +469,7 @@ jobs:
 
       - name: Create user-config.jam
         run: |
-          echo "using gcc : riscv64 : riscv64-linux-gnu-g++-16 ;" > ~/user-config.jam
+          echo "using gcc : riscv64 : ${{matrix.command}} ;" > ~/user-config.jam
 
       - name: Run tests
         env:
@@ -455,7 +477,7 @@ jobs:
           QEMU_LD_PREFIX: /usr/riscv64-linux-gnu
         run: |
           cd ../boost-root
-          ./b2 -j2 libs/$LIBRARY/test toolset=${{matrix.toolset}} cxxstd=${{matrix.cxxstd}} address-model=${{matrix.address-model}} variant=debug,release
+          ./b2 -j2 libs/$LIBRARY/test toolset=${{matrix.toolset}} cxxstd=${{matrix.cxxstd}} cxxflags=${{matrix.cxxflags}} address-model=${{matrix.address-model}} variant=debug,release
 
   windows:
     strategy:
