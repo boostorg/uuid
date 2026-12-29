@@ -311,9 +311,6 @@ jobs:
             os: ubuntu-latest
             install: clang-17
           - toolset: clang
-            os: macos-14
-            cxxstd: "11,14,17,20,2b"
-          - toolset: clang
             os: macos-15
             cxxstd: "11,14,17,20,23,2c"
           - toolset: clang
