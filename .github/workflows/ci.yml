@@ -404,7 +404,7 @@ jobs:
           - toolset: gcc-riscv64
             cxxstd: "11,14,17,20"
             os: ubuntu-latest
-            install: [g++-riscv64-linux-gnu, qemu-user-static, binfmt-support, libc6-riscv64-cross, libstdc++6-riscv64-cross]
+            install: [g++-riscv64-linux-gnu, qemu-user-binfmt-hwe, binfmt-support, libc6-riscv64-cross, libstdc++6-riscv64-cross]
             address-model: 64
 
     runs-on: ${{matrix.os}}
