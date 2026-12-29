@@ -496,17 +496,17 @@ jobs:
           - toolset: clang-win
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
-            os: windows-2025
+            os: windows-2022
           - toolset: clang-win
             arch: "AVX"
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
-            os: windows-2025
+            os: windows-2022
           - toolset: clang-win
             arch: "AVX2"
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
-            os: windows-2025
+            os: windows-2022
 
           - toolset: gcc
             cxxstd: "11,14,17,2a"
