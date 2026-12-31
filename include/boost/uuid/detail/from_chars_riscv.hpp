@@ -442,26 +442,44 @@ struct from_chars_simd_load_traits< Char, 1u >
     }
 };
 
+static BOOST_FORCEINLINE vuint8m1_t from_chars_vnclipu_u16_to_u8(vuint16m2_t v, std::size_t vl) noexcept
+{
+#if defined(__riscv_v_intrinsic) && (__riscv_v_intrinsic >= 12000)
+    return __riscv_vnclipu_wx_u8m1(v, 0, __RISCV_VXRM_RDN, vl);
+#else
+    return __riscv_vnclipu_wx_u8m1(v, 0, vl);
+#endif
+}
+
+static BOOST_FORCEINLINE vuint16m2_t from_chars_vnclipu_u32_to_u16(vuint32m4_t v, std::size_t vl) noexcept
+{
+#if defined(__riscv_v_intrinsic) && (__riscv_v_intrinsic >= 12000)
+    return __riscv_vnclipu_wx_u16m2(v, 0, __RISCV_VXRM_RDN, vl);
+#else
+    return __riscv_vnclipu_wx_u16m2(v, 0, vl);
+#endif
+}
+
 template< typename Char >
 struct from_chars_simd_load_traits< Char, 2u >
 {
     static BOOST_FORCEINLINE vuint8m1_t load_packed_16(const Char* p) noexcept
     {
         vuint16m2_t v16 = __riscv_vle16_v_u16m2(reinterpret_cast< const std::uint16_t* >(p), 16);
-        return __riscv_vnsrl_wx_u8m1(v16, 0, 16);
+        return from_chars_vnclipu_u16_to_u8(v16, 16);
     }
 
     static BOOST_FORCEINLINE vuint8m1_t load_packed_4(const Char* p) noexcept
     {
         vuint16m1_t v16 = __riscv_vle16_v_u16m1(reinterpret_cast< const std::uint16_t* >(p), 4);
         vuint16m2_t v16_w = __riscv_vlmul_ext_v_u16m1_u16m2(v16);
-        return __riscv_vnsrl_wx_u8m1(v16_w, 0, 4);
+        return from_chars_vnclipu_u16_to_u8(v16_w, 4);
     }
 
     static BOOST_FORCEINLINE vuint8m1_t load_packed_n(const Char* p, unsigned int n) noexcept
     {
         vuint16m2_t v16 = __riscv_vle16_v_u16m2(reinterpret_cast< const std::uint16_t* >(p), n);
-        return __riscv_vnsrl_wx_u8m1(v16, 0, 16);
+        return from_chars_vnclipu_u16_to_u8(v16, n);
     }
 };
 
@@ -471,23 +489,23 @@ struct from_chars_simd_load_traits< Char, 4u >
     static BOOST_FORCEINLINE vuint8m1_t load_packed_16(const Char* p) noexcept
     {
         vuint32m4_t v32 = __riscv_vle32_v_u32m4(reinterpret_cast< const std::uint32_t* >(p), 16);
-        vuint16m2_t v16 = __riscv_vnsrl_wx_u16m2(v32, 0, 16);
-        return __riscv_vnsrl_wx_u8m1(v16, 0, 16);
+        vuint16m2_t v16 = from_chars_vnclipu_u32_to_u16(v32, 16);
+        return from_chars_vnclipu_u16_to_u8(v16, 16);
     }
 
     static BOOST_FORCEINLINE vuint8m1_t load_packed_4(const Char* p) noexcept
     {
         vuint32m1_t v32 = __riscv_vle32_v_u32m1(reinterpret_cast< const std::uint32_t* >(p), 4);
         vuint32m4_t v32_w = __riscv_vlmul_ext_v_u32m1_u32m4(v32);
-        vuint16m2_t v16 = __riscv_vnsrl_wx_u16m2(v32_w, 0, 4);
-        return __riscv_vnsrl_wx_u8m1(v16, 0, 4);
+        vuint16m2_t v16 = from_chars_vnclipu_u32_to_u16(v32_w, 4);
+        return from_chars_vnclipu_u16_to_u8(v16, 4);
     }
 
     static BOOST_FORCEINLINE vuint8m1_t load_packed_n(const Char* p, unsigned int n) noexcept
     {
         vuint32m4_t v32 = __riscv_vle32_v_u32m4(reinterpret_cast< const std::uint32_t* >(p), n);
-        vuint16m2_t v16 = __riscv_vnsrl_wx_u16m2(v32, 0, 16);
-        return __riscv_vnsrl_wx_u8m1(v16, 0, 16);
+        vuint16m2_t v16 = from_chars_vnclipu_u32_to_u16(v32, n);
+        return from_chars_vnclipu_u16_to_u8(v16, n);
     }
 };
 
