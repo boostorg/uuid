@@ -94,8 +94,11 @@ inline time_generator_v7& time_generator_v7::operator=( time_generator_v7&& rhs 
 
 inline time_generator_v7::state_type time_generator_v7::get_new_state( state_type const& oldst, std::chrono::system_clock::time_point const& now ) noexcept
 {
-    // `now()` in microseconds
-    std::uint64_t now_in_us = static_cast<std::uint64_t>( std::chrono::time_point_cast< std::chrono::microseconds >( now ).time_since_epoch().count() );
+    // `now()` in microseconds; times before the Unix epoch cannot be
+    // represented in a v7 timestamp and are clamped to the epoch instead
+    // of wrapping around to a far-future timestamp
+    std::int64_t now_count = std::chrono::time_point_cast< std::chrono::microseconds >( now ).time_since_epoch().count();
+    std::uint64_t now_in_us = now_count > 0 ? static_cast<std::uint64_t>( now_count ) : 0;
 
     std::uint64_t time_ms = now_in_us / 1000; // timestamp, ms part
     std::uint64_t time_us = now_in_us % 1000; // timestamp, us part

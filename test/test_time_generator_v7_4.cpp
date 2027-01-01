@@ -24,5 +24,18 @@ int main()
 
     BOOST_TEST_LT( u1, u2 );
 
+    // a time before the Unix epoch is clamped to the epoch rather than
+    // wrapping around to a far-future timestamp
+    time_generator_v7 gen2;
+
+    auto before_epoch = std::chrono::system_clock::time_point( std::chrono::milliseconds( -1 ) );
+    uuid u3 = gen2( before_epoch );
+    BOOST_TEST_EQ( u3.timestamp_v7(), 0u );
+    BOOST_TEST( u3.time_point_v7() == std::chrono::system_clock::time_point() );
+
+    uuid u4 = gen2( std::chrono::system_clock::time_point() );
+    BOOST_TEST_EQ( u4.timestamp_v7(), 0u );
+    BOOST_TEST_LT( u3, u4 );
+
     return boost::report_errors();
 }
